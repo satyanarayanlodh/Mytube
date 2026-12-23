@@ -1,83 +1,13 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Satyanarayan Tube</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#EC008C">
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyTube - YouTube जैसा</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial;background:#fff;padding-bottom:70px}
-.hide{display:none!important}
-.pinkTop{background:#EC008C;color:#fff;padding:16px;font-size:24px;font-weight:bold}
-.hero{background:#FDECEF;border-radius:20px;margin:16px;padding:22px}
-.hero h1{color:#8E1B4A;font-size:36px;line-height:1.2}
-.card{border:1px solid #eee;border-radius:18px;margin:0 16px;padding:20px}
-.card input{width:100%;padding:14px;border:1px solid #F3C9D6;border-radius:14px;margin:6px 0;font-size:16px}
-.btnRow{display:flex;gap:10px}
-.btnPink{background:#EC008C;color:#fff;border:none;padding:13px;border-radius:14px;font-size:18px;font-weight:bold;flex:1}
-.btnLight{background:#FDECEF;color:#C2185B;border:none;padding:13px;border-radius:14px;font-size:18px;font-weight:bold;flex:1}
-.ytTop{background:#fff;padding:10px;display:flex;gap:10px;align-items:center;position:sticky;top:0;border-bottom:1px solid #eee}
-.ytTop b{font-size:22px}.ytTop b span{background:red;color:#fff;padding:2px 6px;border-radius:6px}
-.searchBar{flex:1;background:#f2f2f2;border-radius:20px;padding:9px 14px;border:none}
-.chipRow{display:flex;gap:8px;overflow-x:auto;padding:10px}
-.chip{background:#f2f2f2;padding:8px 14px;border-radius:16px;border:none}
-.chip.active{background:#000;color:#fff}
-.videoBox{margin-bottom:18px}.videoBox img{width:100%;aspect-ratio:16/9;object-fit:cover;background:#000}
-.vInfo{display:flex;gap:10px;padding:10px}.vInfo img{width:38px;height:38px;border-radius:50%}.vInfo div{flex:1}.vInfo b{font-size:15px;display:block}.vInfo span{font-size:12px;color:#666}
-.vBtns{display:flex;gap:8px;padding:0 10px 10px}.vBtns button{background:#f2f2f2;border:none;padding:8px 12px;border-radius:20px}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #eee;display:flex;justify-content:space-around;padding:10px 0;font-size:22px}
-.uploadBox{background:#FDECEF;padding:15px;text-align:center;margin:12px;border-radius:14px}
-.userRow{display:flex;gap:10px;padding:12px;border-bottom:1px solid #eee}.userRow img{width:38px;height:38px;border-radius:50%}.userRow div{flex:1}
-</style>
-</head>
-<body>
-<div id="loginPage">
-<div class="pinkTop">♡ सोशल मीडिया एप</div>
-<div class="hero"><h1>अपनी दुनिया, अपनी<br>पहचान 💗</h1><p>Video देखो, बनाओ, कमाओ।</p></div>
-<div class="card"><h2>शुरू करें</h2>
-<input id="naam" placeholder="आपका नाम" value="Satyanarayan Lodh">
-<input id="email" placeholder="ईमेल" value="lodhhakka8@gmail.com">
-<input id="pass" type="password" placeholder="पासवर्ड - 123456" value="123456">
-<div class="btnRow"><button class="btnPink" onclick="accountBanao()">अकाउंट बनाएं</button><button class="btnLight" onclick="loginKaro()">लॉगिन</button></div>
-<p id="status" style="font-size:13px;margin-top:10px;color:green;text-align:center"></p>
-<p style="font-size:12px;color:#888;text-align:center">पहली बार - अकाउंट बनाएं, बाद में - लॉगिन</p></div>
-</div>
-<div id="mainPage" class="hide">
-<div class="ytTop"><b><span>▶</span> Tube</b><input class="searchBar" placeholder="🔍 Search" oninput="searchVideo(this.value)"><span onclick="showTab('profileTab')">👤</span></div>
-<div style="background:#E8F5E9;padding:8px;text-align:center;font-size:13px">👋 नमस्ते <b id="welcomeName"></b> | Channel: <b id="welcomeUser"></b> | Views: <span id="totalViews">0</span> | ₹<span id="totalEarn">0</span></div>
-<div id="homeTab">
-<div class="chipRow"><button class="chip active" onclick="filterVideo('all',this)">सभी</button><button class="chip" onclick="filterVideo('bhakti',this)">भक्ति</button><button class="chip" onclick="filterVideo('comedy',this)">Comedy</button><button class="chip" onclick="filterVideo('vlog',this)">Vlog</button><button class="chip" onclick="filterVideo('music',this)">Music</button></div>
-<div class="uploadBox"><b>➕ अपना Video Upload करो</b><br><br><label style="background:red;color:#fff;padding:11px 18px;border-radius:20px">📹 Video चुनो <input type="file" accept="video/*" onchange="uploadVideo(event)" style="display:none"></label><br><br><input id="videoTitle" placeholder="Video का Title लिखो" style="width:100%;padding:11px;border:1px solid #F3C9D6;border-radius:10px"></div>
-<div id="videoFeed"></div>
-</div>
-<div id="profileTab" class="hide"><div style="padding:16px;text-align:center"><img src="https://picsum.photos/200?1" style="width:85px;height:85px;border-radius:50%"><h3 id="profileNaam"></h3><p id="profileUser"></p><p id="profileEmail"></p><p>🙏 Soraon, Prayagraj</p><div style="display:flex;justify-content:center;gap:25px;margin-top:12px"><div><b id="subCount">0</b><br>Subscribers</div><div><b id="videoCount">0</b><br>Videos</div><div><b id="viewCount">0</b><br>Views</div></div></div><br><button onclick="logoutKaro()" style="width:90%;margin-left:5%;background:#fff;color:red;border:1px solid red;padding:10px;border-radius:10px">Log Out</button></div>
-</div>
-<div id="navBar" class="bottom hide"><span onclick="showTab('homeTab')">🏠<br><span style="font-size:10px">Home</span></span><span onclick="showTab('homeTab')">➕<br><span style="font-size:10px">Upload</span></span><span onclick="showTab('profileTab')">👤<br><span style="font-size:10px">Profile</span></span></div>
-<script>
-const firebaseConfig = { apiKey: "AIzaSyBVegHvtK9sJnJjVS7qKtVoCDvsdWv_BsM", authDomain: "satyanarayan-lodh.firebaseapp.com", projectId: "satyanarayan-lodh", storageBucket: "satyanarayan-lodh.firebasestorage.app", messagingSenderId: "451818320645", appId: "1:451818320645:web:8ad77c8c9c152ac52bbd6c", measurementId: "G-XBD1L9TT1E" };
-var auth=null, db=null; try{ firebase.initializeApp(firebaseConfig); auth=firebase.auth(); db=firebase.firestore(); }catch(e){}
-var myName="Satyanarayan Lodh", myUser="lodhhakka8", myEmail="lodhhakka8@gmail.com", myUid="", views=0, myVideos=0, subs=0;
-var allVideos=[ {title:"गांव की मस्ती - Soraon Vlog | Prayagraj", channel:"Satyanarayan Lodh", views:"12K", cat:"vlog", img:"https://picsum.photos/600/340?11"}, {title:"भक्ति Song - दिल छू जाएगा 🙏", channel:"Ram Bhakti", views:"50K", cat:"bhakti", img:"https://picsum.photos/600/340?12"}, {title:"Comedy - गांव वाला लड़का 😂", channel:"Lodh Comedy", views:"100K", cat:"comedy", img:"https://picsum.photos/600/340?13"}, {title:"Arijit Singh Song - Hindi Song", channel:"Music World", views:"1M", cat:"music", img:"https://picsum.photos/600/340?14"} ];
-function showMsg(t,c){ var s=document.getElementById("status"); s.innerText=t; s.style.color=c||"green"; }
-function saveLocal(){ try{ localStorage.setItem("myNaam",myName); localStorage.setItem("myUser",myUser); localStorage.setItem("myEmail",myEmail); localStorage.setItem("loginHoGaya","yes"); }catch(e){} }
-function openWith(n,u,e){ myName=n; myUser=u; myEmail=e; saveLocal(); openMain(); }
-function accountBanao(){ var n=document.getElementById("naam").value.trim(); var e=document.getElementById("email").value.trim().toLowerCase(); var p=document.getElementById("pass").value; if(!n){showMsg("नाम लिखो","red");return;} if(!e||e.indexOf("@")==-1){showMsg("सही ईमेल लिखो","red");return;} if(!p||p.length<6){showMsg("पासवर्ड 6 अक्षर का होना चाहिए","red");return;} showMsg("अकाउंट बन रहा है..."); auth.createUserWithEmailAndPassword(e,p).then(function(cred){ myUid=cred.user.uid; return db.collection("users").doc(myUid).set({name:n,email:e,time:new Date()}); }).then(function(){ myName=n; myUser=e.split("@")[0]; myEmail=e; saveLocal(); showMsg("✅ अकाउंट बन गया!"); openMain(); }).catch(function(err){ if(err.code=="auth/email-already-in-use"){showMsg("ईमेल पहले से है, लॉगिन दबाओ","red");} else {showMsg(err.message,"red");} }); }
-function loginKaro(){ var n=document.getElementById("naam").value.trim(); var e=document.getElementById("email").value.trim().toLowerCase(); var p=document.getElementById("pass").value; if(!e||!p){showMsg("ईमेल + पासवर्ड लिखो","red");return;} showMsg("लॉगिन हो रहा है..."); auth.signInWithEmailAndPassword(e,p).then(function(cred){ myUid=cred.user.uid; return db.collection("users").doc(myUid).get(); }).then(function(doc){ if(doc.exists){myName=doc.data().name;} else {myName=n;} myUser=e.split("@")[0]; myEmail=e; saveLocal(); showMsg("✅ लॉगिन हो गया!"); openMain(); }).catch(function(){showMsg("ईमेल / पासवर्ड गलत है","red");}); }
-function openMain(){ if(document.getElementById("mainPage").classList.contains("hide")==false) return; document.getElementById("loginPage").style.display="none"; document.getElementById("mainPage").classList.remove("hide"); document.getElementById("navBar").classList.remove("hide"); document.getElementById("welcomeName").innerText=myName; document.getElementById("welcomeUser").innerText="@"+myUser; document.getElementById("profileNaam").innerText=myName; document.getElementById("profileUser").innerText="@"+myUser; document.getElementById("profileEmail").innerText=myEmail; renderVideos(allVideos); }
-function showTab(id){ ["homeTab","profileTab"].forEach(function(t){document.getElementById(t).classList.add("hide");}); document.getElementById(id).classList.remove("hide"); }
-function renderVideos(list){ var h=""; for(var i=0;i<list.length;i++){ var v=list[i]; h+='<div class="videoBox"><img src="'+v.img+'" onclick="watchVideo(\''+v.title+'\')"><div class="vInfo"><img src="https://picsum.photos/100?'+(i+1)+'"><div><b>'+v.title+'</b><span>'+v.channel+' • '+v.views+' views</span></div></div><div class="vBtns"><button onclick="likeVideo(this)">👍 Like</button><button onclick="alert(\'Comment हो गया भाई!\')">💬 Comment</button><button onclick="subscribeKaro(this,\''+v.channel+'\')">Subscribe</button></div></div>'; } document.getElementById("videoFeed").innerHTML=h; }
-function watchVideo(t){ views+=100; document.getElementById("totalViews").innerText=views; document.getElementById("viewCount").innerText=views; document.getElementById("totalEarn").innerText=Math.floor(views/20); alert("▶ Video चल रही है भाई!\n"+t); }
-function likeVideo(b){ if(b.innerText.indexOf("Liked")==-1){ b.innerText="👍 Liked ✅"; views+=50; document.getElementById("totalViews").innerText=views; } }
-function subscribeKaro(b,c){ if(b.innerText.indexOf("Subscribed")!==-1){b.innerText="Subscribe"; subs--;} else {b.innerText="Subscribed ✅"; subs++; alert(c+" को Subscribe कर लिया!");} document.getElementById("subCount").innerText=subs; }
-function filterVideo(cat,btn){ document.querySelectorAll(".chip").forEach(function(c){c.classList.remove("active");}); btn.classList.add("active"); if(cat=="all"){renderVideos(allVideos);return;} var f=allVideos.filter(function(v){return v.cat==cat;}); renderVideos(f.length?f:allVideos); }
-function searchVideo(q){ if(!q){renderVideos(allVideos);return;} var f=allVideos.filter(function(v){return v.title.toLowerCase().indexOf(q.toLowerCase())!==-1;}); renderVideos(f); }
-function uploadVideo(e){ var f=e.target.files[0]; if(!f) return; var url=URL.createObjectURL(f); var title=document.getElementById("videoTitle").value||"मेरी नई Video"; myVideos++; document.getElementById("videoCount").innerText=myVideos; var nv={title:title,channel:myName,views:"0",cat:"vlog",img:"https://picsum.photos/600/340?88"}; allVideos.unshift(nv); renderVideos(allVideos); if(db){db.collection("ytvideos").add({name:myName,user:myUser,title:title,time:new Date()});} alert("✅ Video Upload हो गई भाई!"); }
-function logoutKaro(){ if(auth){auth.signOut().catch(function(){});} try{localStorage.removeItem("loginHoGaya");}catch(e){} location.reload(); }
-</script>
-</body>
-</html>
+body{margin:0;font-family:Arial;background:#fff}
+.top{display:flex;align-items:center;padding:10px;gap:10px;position:sticky;top:0;background:#fff}
+.logo{font-size:22px;font-weight:bold}
+.logo span{color:red}
+.search{flex:1;display:flex}
+.search input{flex:1;padding:10px;border:1px solid #ccc;border-radius:20px 0 0 20px;outline:none}
+.search button{padding:10px 15px;border:1px
